@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>정왕고 영어 모의고사 발음 및 문장 확인</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts (Noto Sans KR, Inter) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Canvas Confetti CDN (For Celebration) -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background: linear-gradient(135deg, #f0f4f8 0%, #d9e2ec 100%);
+    }
+    /* 중요: Tailwind의 flex/block/hidden 등과 클래스 우선순위 충돌 방지를 위해 !important 가드 적용 */
+    .step-active {
+      display: flex !important;
+      animation: fadeIn 0.4s ease-out forwards;
+    }
+    .step-inactive {
+      display: none !important;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .mic-active {
+      animation: pulse 1.5s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0.7); }
+      70% { transform: scale(1.05); box-shadow: 0 0 0 15px rgba(59, 130, 246, 0); }
+      100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(59, 130, 246, 0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+  <!-- 메인 컨테이너 -->
+  <div class="w-full max-w-lg bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-100 flex flex-col min-h-[640px] justify-between">
+    
+    <!-- 헤더 영역 -->
+    <header class="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-5 text-white text-center shadow-md relative">
+      <div class="absolute left-6 top-5 flex items-center space-x-1 bg-white/20 px-2.5 py-0.5 rounded-full text-xs font-semibold">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+        <span>정왕고등학교</span>
+      </div>
+      <h1 class="text-lg font-bold mt-4 tracking-tight">영어 모의고사 발음 & 문장 확인</h1>
+      <p class="text-xs text-blue-100 mt-1">스스로 말하고 분석하며 깨우치는 3단계 정복 시스템</p>
+    </header>
+
+    <!-- 지문 선택 탭 바 (글로벌 탭) -->
+    <div class="bg-slate-50 border-b border-slate-100 p-2.5 flex space-x-2" id="tab-container">
+      <button onclick="switchTab('passage1')" id="tab-passage1"
+        class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1.5 shadow-sm bg-white text-blue-600 border border-blue-100">
+        <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+        <span>2025 6월 23번</span>
+      </button>
+      <button onclick="switchTab('passage2')" id="tab-passage2"
+        class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1.5 bg-transparent text-slate-500 hover:text-slate-800 border border-transparent">
+        <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+        <span>2025 6월 24번</span>
+      </button>
+    </div>
+
+    <!-- 바디/컨텐트 영역 -->
+    <main class="flex-grow p-6 sm:p-8 flex flex-col justify-center">
+
+      <!-- ==================== 메인 화면 (학번/이름 입력) ==================== -->
+      <section id="step-intro" class="step-active flex flex-col space-y-6">
+        <div class="text-center space-y-3">
+          <div class="mx-auto w-16 h-16 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center shadow-inner">
+            <i data-lucide="graduation-cap" class="w-9 h-9"></i>
+          </div>
+          <h2 class="text-2xl font-black text-slate-800">모의고사 마스터 시작하기</h2>
+          <p class="text-sm text-slate-500 leading-relaxed">
+            상단의 지문 탭을 선택하고, 모의고사에 자주 나오는 단어 발음과 핵심 구문을 정복해보세요!
+          </p>
+        </div>
+
+        <!-- 선택 지문 요약 프리뷰 카드 -->
+        <div class="bg-blue-50/50 border border-blue-100/70 rounded-2xl p-4 space-y-2">
+          <div class="flex items-center space-x-1 text-blue-600 font-bold text-xs uppercase">
+            <i data-lucide="info" class="w-3.5 h-3.5"></i>
+            <span>선택 지문 정보</span>
+          </div>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            <strong class="text-slate-800" id="preview-tab-name">2025 6월 23번</strong><br>
+            • 단어 연습: <span id="preview-words" class="italic text-slate-700">reward, interest rate, compensate...</span> 등 5개<br>
+            • 핵심 문장: <span id="preview-sentence" class="block mt-1 font-medium text-slate-800 line-clamp-2">"The closer a reward is..."</span>
+          </p>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <label for="input-student-id" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">학번 (예: 30101)</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                <i data-lucide="hash" class="w-4 h-4"></i>
+              </span>
+              <input type="number" id="input-student-id" placeholder="학번 5자리를 입력하세요" 
+                class="w-full pl-10 pr-4 py-3.5 rounded-2xl border-2 border-slate-200 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all text-slate-800 font-medium placeholder:text-slate-400"
+                maxlength="5" oninput="validateIntroInputs()">
+            </div>
+          </div>
+
+          <div>
+            <label for="input-student-name" class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">이름</label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                <i data-lucide="user" class="w-4 h-4"></i>
+              </span>
+              <input type="text" id="input-student-name" placeholder="이름을 입력하세요" 
+                class="w-full pl-10 pr-4 py-3.5 rounded-2xl border-2 border-slate-200 outline-none focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all text-slate-800 font-medium placeholder:text-slate-400"
+                oninput="validateIntroInputs()">
+            </div>
+          </div>
+        </div>
+
+        <button id="btn-start" onclick="startApp()" disabled
+          class="w-full py-4 bg-slate-300 text-slate-500 font-bold rounded-2xl cursor-not-allowed transition-all shadow-lg hover:shadow-xl active:scale-95 flex items-center justify-center space-x-2">
+          <span>시작하기</span>
+          <i data-lucide="chevron-right" class="w-5 h-5"></i>
+        </button>
+      </section>
+
+
+      <!-- ==================== 1단계: 영어 단어 발음 테스트 ==================== -->
+      <section id="step-pronounce" class="step-inactive flex flex-col space-y-6">
+        <!-- 상단 단계 인디케이터 -->
+        <div class="flex items-center justify-between">
+          <span class="px-3 py-1 bg-blue-100 text-blue-700 font-bold text-xs rounded-full" id="stage1-badge-step">1단계: 발음 테스트 (23번)</span>
+          <span class="text-xs text-slate-400 font-semibold" id="student-badge-1">30101 홍길동</span>
+        </div>
+
+        <div class="text-center space-y-2">
+          <p class="text-xs text-slate-400 font-bold tracking-wider uppercase">아래 단어를 소리내어 읽어주세요</p>
+          <h2 id="target-word" class="text-4xl font-extrabold text-blue-600 tracking-tight select-none py-4">reward</h2>
+        </div>
+
+        <!-- 가상 녹음 상태 카드 -->
+        <div class="bg-slate-50 rounded-2xl p-6 border border-slate-100 flex flex-col items-center justify-center min-h-[160px] text-center relative overflow-hidden">
+          
+          <!-- 기본 대기 상태 -->
+          <div id="recording-idle" class="space-y-2">
+            <p class="text-sm font-semibold text-slate-700">마이크 버튼을 누르고 발음해보세요.</p>
+            <p class="text-xs text-slate-400">90% 이상의 정확도를 달성해야 다음 단계로 갈 수 있습니다.</p>
+          </div>
+
+          <!-- 음성 인식 중 상태 -->
+          <div id="recording-active" class="hidden space-y-3">
+            <div class="flex justify-center space-x-1.5">
+              <span class="w-2.5 h-6 bg-blue-500 rounded-full animate-bounce" style="animation-delay: 0.1s"></span>
+              <span class="w-2.5 h-8 bg-blue-500 rounded-full animate-bounce" style="animation-delay: 0.2s"></span>
+              <span class="w-2.5 h-10 bg-blue-500 rounded-full animate-bounce" style="animation-delay: 0.3s"></span>
+              <span class="w-2.5 h-8 bg-blue-500 rounded-full animate-bounce" style="animation-delay: 0.4s"></span>
+              <span class="w-2.5 h-6 bg-blue-500 rounded-full animate-bounce" style="animation-delay: 0.5s"></span>
+            </div>
+            <p class="text-sm font-bold text-blue-600 animate-pulse">정왕고 AI 음성 분석 엔진이 인식 중...</p>
+          </div>
+
+          <!-- 결과 표시 상태 -->
+          <div id="recording-result" class="hidden space-y-2">
+            <div class="flex items-center justify-center space-x-2">
+              <span class="text-sm text-slate-500 font-semibold">발음 정확도:</span>
+              <span id="pronounce-score" class="text-3xl font-extrabold">92%</span>
+            </div>
+            <p id="pronounce-feedback" class="text-xs font-semibold px-4 py-1.5 rounded-full inline-block"></p>
+          </div>
+        </div>
+
+        <!-- 조작 버튼 영역 -->
+        <div class="flex items-center justify-between space-x-4">
+          <button id="btn-mic" onclick="simulateVoiceRecognition()" 
+            class="flex-1 py-4 bg-blue-600 hover:bg-blue-700 text-white rounded-2xl font-bold flex items-center justify-center space-x-2 transition-all shadow-lg active:scale-95">
+            <i data-lucide="mic" class="w-5 h-5" id="mic-icon"></i>
+            <span id="btn-mic-text">발음 시작하기</span>
+          </button>
+          
+          <button id="btn-to-step2" onclick="goToStep2()" disabled
+            class="p-4 bg-slate-200 text-slate-400 rounded-2xl cursor-not-allowed transition-all hover:bg-slate-300 flex items-center justify-center shadow-md">
+            <i data-lucide="arrow-right" class="w-6 h-6"></i>
+          </button>
+        </div>
+      </section>
+
+
+      <!-- ==================== 2단계: 단어 뜻 맞추기 ==================== -->
+      <section id="step-meaning" class="step-inactive flex flex-col space-y-6">
+        <div class="flex items-center justify-between">
+          <span class="px-3 py-1 bg-indigo-100 text-indigo-700 font-bold text-xs rounded-full" id="stage2-badge-step">2단계: 뜻 맞추기 (23번)</span>
+          <span class="text-xs text-slate-400 font-semibold" id="student-badge-2">30101 홍길동</span>
+        </div>
+
+        <div class="text-center space-y-2">
+          <p class="text-xs text-slate-400 font-bold tracking-wider uppercase">이 단어의 정확한 한글 뜻을 작성해주세요</p>
+          <h2 id="meaning-target-word" class="text-4xl font-extrabold text-indigo-600 tracking-tight py-2">reward</h2>
+        </div>
+
+        <div class="space-y-4">
+          <div>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-3.5 text-slate-400">
+                <i data-lucide="pencil" class="w-4 h-4"></i>
+              </span>
+              <input type="text" id="input-word-meaning" placeholder="한글 뜻을 입력하세요" 
+                class="w-full pl-10 pr-4 py-3.5 rounded-2xl border-2 border-slate-200 outline-none focus:border-indigo-500 focus:ring-4 focus:ring-indigo-100 transition-all text-slate-800 font-medium placeholder:text-slate-400">
+            </div>
+            <!-- 뜻 힌트 아코디언 -->
+            <div class="mt-2.5">
+              <button onclick="toggleHint()" class="text-xs text-indigo-500 hover:text-indigo-700 font-semibold flex items-center space-x-1 transition-colors">
+                <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+                <span>힌트 보기</span>
+              </button>
+              <p id="hint-text" class="hidden text-xs text-slate-400 bg-slate-50 p-2.5 rounded-lg border border-slate-100 mt-1.5 leading-relaxed"></p>
+            </div>
+          </div>
+
+          <!-- 경고 및 안내 메시지 구역 -->
+          <div id="meaning-alert" class="hidden p-3 rounded-xl text-center text-sm font-bold"></div>
+        </div>
+
+        <div class="flex items-center justify-between space-x-4">
+          <!-- 정답 확인 버튼 -->
+          <button onclick="checkMeaning()" 
+            class="flex-1 py-4 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-bold flex items-center justify-center space-x-2 transition-all shadow-lg active:scale-95">
+            <i data-lucide="check-circle" class="w-5 h-5"></i>
+            <span>정답 확인</span>
+          </button>
+
+          <!-- 3단계 이동 버튼 (정답 시 활성화) -->
+          <button id="btn-to-step3" onclick="goToStep3()" disabled
+            class="p-4 bg-slate-200 text-slate-400 rounded-2xl cursor-not-allowed transition-all flex items-center justify-center shadow-md">
+            <i data-lucide="arrow-right" class="w-6 h-6"></i>
+          </button>
+        </div>
+      </section>
+
+
+      <!-- ==================== 3단계: 문장 해석 및 어법 퀴즈 ==================== -->
+      <section id="step-sentence" class="step-inactive flex flex-col space-y-5">
+        <div class="flex items-center justify-between">
+          <span class="px-3 py-1 bg-amber-100 text-amber-700 font-bold text-xs rounded-full" id="stage3-badge-step">3단계: 모의고사 심화</span>
+          <span class="text-xs text-slate-400 font-semibold" id="student-badge-3">30101 홍길동</span>
+        </div>
+
+        <!-- 분석 제시 문장 -->
+        <div class="bg-amber-50/70 border border-amber-100 rounded-2xl p-4.5 text-slate-800 space-y-2.5 shadow-sm">
+          <div class="flex items-center space-x-1 text-amber-600 font-bold text-xs uppercase tracking-wide">
+            <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+            <span>분석 문장</span>
+          </div>
+          <p id="target-sentence" class="text-sm font-semibold leading-relaxed text-slate-800">
+            "The closer a reward is..."
+          </p>
+        </div>
+
+        <!-- 순차적 퀴즈 영역 -->
+        <div class="space-y-4">
+          <!-- 퀴즈 헤더 -->
+          <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+            <span id="quiz-title" class="font-bold text-slate-800 text-sm">퀴즈 1/2: 올바른 해석을 고르세요.</span>
+            <span class="text-xs bg-amber-600 text-white font-bold px-2 py-0.5 rounded" id="quiz-progress-badge">1 / 2</span>
+          </div>
+
+          <p id="quiz-question" class="text-xs text-slate-500 font-medium"></p>
+
+          <!-- 4지선다형 옵션 카드 -->
+          <div class="grid grid-cols-1 gap-2.5" id="quiz-options-container">
+            <!-- 자바스크립트로 동적 렌더링 -->
+          </div>
+
+          <div id="sentence-alert" class="hidden p-3 rounded-xl text-center text-sm font-bold"></div>
+        </div>
+
+        <!-- 퀴즈 조작용 버튼 (정답 확인 및 이동 통합형) -->
+        <button id="btn-next-quiz" onclick="handleQuizAction()" disabled
+          class="w-full py-4 bg-slate-300 text-slate-500 font-bold rounded-2xl cursor-not-allowed transition-all shadow-md flex items-center justify-center space-x-2">
+          <span id="btn-quiz-text">정답을 선택하세요</span>
+          <i data-lucide="check" class="w-5 h-5" id="quiz-btn-icon"></i>
+        </button>
+      </section>
+
+
+      <!-- ==================== 최종 완료 화면 ==================== -->
+      <section id="step-complete" class="step-inactive flex flex-col space-y-6 text-center">
+        <!-- 축하 아이콘/일러스트 -->
+        <div class="py-4 flex justify-center">
+          <div class="w-24 h-24 bg-emerald-50 rounded-full flex items-center justify-center shadow-inner relative animate-bounce">
+            <i data-lucide="party-popper" class="w-12 h-12 text-emerald-500"></i>
+            <span class="absolute -top-1 -right-1 w-4 h-4 bg-emerald-400 rounded-full animate-ping"></span>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <h2 class="text-2xl font-black text-slate-800">미션 컴플리트!</h2>
+          <div class="bg-emerald-50 text-emerald-800 rounded-2xl p-5 border border-emerald-100 inline-block w-full">
+            <p class="text-sm font-medium leading-relaxed">
+              축하합니다! <br>
+              <strong id="final-student-info" class="text-lg font-extrabold text-emerald-600">30101 홍길동</strong> 학생은 <br>
+              <span id="final-passage-text" class="font-bold text-indigo-600">2025 6월 23번 지문</span>의<br>
+              모든 고난도 미션을 완벽하게 통과했습니다! 🎉
+            </p>
+          </div>
+          <p class="text-xs text-slate-400 leading-relaxed">
+            정성껏 통과한 발음과 완벽히 검증한 해석/어법 능력을 토대로 <br> 정왕고등학교 영어 시험에서 최고의 결실을 얻어보세요!
+          </p>
+        </div>
+
+        <button onclick="resetApp()" 
+          class="w-full py-4 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-2xl transition-all shadow-lg hover:shadow-xl active:scale-95 flex items-center justify-center space-x-2">
+          <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+          <span>처음으로 돌아가기</span>
+        </button>
+      </section>
+
+    </main>
+
+    <!-- 푸터 영역 -->
+    <footer class="bg-slate-50 border-t border-slate-100 px-6 py-4 text-center">
+      <p class="text-xs text-slate-400 font-medium">© 2026 정왕고등학교 영어 교육 시스템. All rights reserved.</p>
+    </footer>
+
+  </div>
+
+  <!-- 커스텀 오류 알림 모달 -->
+  <div id="error-modal" class="hidden fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl border border-slate-100 text-center space-y-4">
+      <div class="mx-auto w-12 h-12 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h3 class="font-bold text-slate-800 text-lg">알림</h3>
+        <p id="error-modal-message" class="text-sm text-slate-500 mt-1.5 leading-relaxed"></p>
+      </div>
+      <button onclick="closeErrorModal()" class="w-full py-3 bg-slate-800 hover:bg-slate-900 text-white rounded-xl text-sm font-bold transition-all">
+        확인
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /* ==================== 전역 변수 및 멀티 지문 데이터셋 정의 ==================== */
+    
+    // 지문별 종합 정보 및 다양한 문법 퀴즈(주어, 동사, 목적어, 보어, 수식어) 풀 구성
+    const passageData = {
+      passage1: {
+        id: 'passage1',
+        title: '2025 6월 23번',
+        words: [
+          {
+            word: 'reward',
+            meanings: ['보상'],
+            hint: '노력, 기여 또는 양보의 결과로 얻는 대가나 만족'
+          },
+          {
+            word: 'interest rate',
+            meanings: ['이자율', '금리'],
+            hint: '빌려 쓰거나 투자한 돈에 더해지는 금액의 비율'
+          },
+          {
+            word: 'compensate',
+            meanings: ['보상하다', '배상하다', '보완하다'],
+            hint: '끼친 손해나 수고에 대해 갚거나 조치를 취하는 것'
+          },
+          {
+            word: 'generously',
+            meanings: ['너그럽게', '아낌없이', '관대하게'],
+            hint: '인색하지 않고 아주 넉넉하게 대우하는 모양'
+          },
+          {
+            word: 'inconsistent',
+            meanings: ['일관성 없는', '모순되는', '일치하지 않는'],
+            hint: '동일한 기준이나 질서가 없고 때에 따라 바뀌는 성격'
+          }
+        ],
+        sentence: '"The closer a reward is, the higher our “emotional interest rate” rises and the more we are willing to give up in exchange for it."',
+        interpretationQuiz: {
+          type: 'interpretation',
+          title: '퀴즈 1/2: 올바른 해석을 고르세요.',
+          question: '제시된 문장의 알맞은 한글 해석을 고르세요.',
+          options: [
+            '보상이 멀어질수록, 감정적 이자율이 치솟아 포기하기 쉬워진다.',
+            '보상이 더 가까울수록, 감정적 이자율이 더 높아져서 그에 대가로 우리가 기꺼이 더 많은 것을 포기하게 된다.',
+            '보상의 가치와 상호 관계는 결국 비례하며 복잡한 감정 조율을 돕는다.',
+            '보상을 빨리 보장할수록 경제적 이자율이 안정을 찾고 보상에 집중한다.'
+          ],
+          correctIdx: 1
+        },
+        // 2번째 퀴즈로 무작위 배정될 문법 영역 풀 (5가지 영역 완벽 구축)
+        grammarPool: [
+          {
+            type: 'subject',
+            title: '퀴즈 2/2: [주어 찾기] 🎯',
+            question: '"The closer a reward is..." 부분에서 첫 번째 절의 핵심 \'주어\'에 해당하는 어휘를 고르세요.',
+            options: ['a reward', 'closer', 'is', 'The'],
+            correctIdx: 0
+          },
+          {
+            type: 'verb',
+            title: '퀴즈 2/2: [동사 찾기] 🎯',
+            question: '"...the higher our “emotional interest rate” rises..." 부분에서 이 절의 핵심 \'동사\'를 고르세요.',
+            options: ['higher', 'our', 'emotional interest rate', 'rises'],
+            correctIdx: 3
+          },
+          {
+            type: 'object',
+            title: '퀴즈 2/2: [목적어 찾기] 🎯',
+            question: '"...and the more we are willing to give up in exchange for it." 에서 전치사 for의 \'목적어\' 역할을 하는 대명사를 고르세요.',
+            options: ['more', 'we', 'it', 'exchange'],
+            correctIdx: 2
+          },
+          {
+            type: 'complement',
+            title: '퀴즈 2/2: [보어 찾기] 🎯',
+            question: '"The closer a reward is..." 문장 구조에서 형용사 \'closer\'는 본래 어떤 문장 성분(보어/목적어/수식어)이었을까요?',
+            options: ['주어', '목적어', '보어 (주격 보어)', '수식어'],
+            correctIdx: 2
+          },
+          {
+            type: 'modifier',
+            title: '퀴즈 2/2: [수식어 찾기] 🎯',
+            question: '"...in exchange for it" 구문은 문장 전체에서 어떤 문장 성분(수식어구/목적어/보어) 역할을 하고 있나요?',
+            options: ['주어', '목적어', '보어', '수식어 (부사구)'],
+            correctIdx: 3
+          }
+        ]
+      },
+      passage2: {
+        id: 'passage2',
+        title: '2025 6월 24번',
+        words: [
+          {
+            word: 'handedness',
+            meanings: ['주로 쓰는 손', '왼손잡이 혹은 오른손잡이'],
+            hint: '신체 부위 중 어떤 특정 한 손을 자주 쓰고 편해하는 성향'
+          },
+          {
+            word: 'determine',
+            meanings: ['결정하다', '밝혀내다', '확정하다'],
+            hint: '상황이나 어떤 사실을 조사해 확고하게 지목하거나 판가름 짓는 것'
+          },
+          {
+            word: 'assumption',
+            meanings: ['가정', '추정', '인수'],
+            hint: '사실이라고 믿을 만한 뚜렷한 증거는 없으나 미리 임시로 상상하는 의견'
+          },
+          {
+            word: 'ultrasound',
+            meanings: ['초음파', '초음파 검사'],
+            hint: '사람이 직접 귀로 들을 수 있는 범위를 넘어서는 높은 진동수의 음파'
+          },
+          {
+            word: 'preference',
+            meanings: ['선호', '선호도'],
+            hint: '여러 대상 중에서 하나를 눈에 띄게 더 좋아하는 성향이나 이끌림'
+          }
+        ],
+        sentence: '"Using this technique, it was shown that a clear preference for the movement of the right arm exists as early as 10 weeks after fertilization."',
+        interpretationQuiz: {
+          type: 'interpretation',
+          title: '퀴즈 1/2: 올바른 해석을 고르세요.',
+          question: '제시된 문장의 알맞은 한글 해석을 고르세요.',
+          options: [
+            '기술을 통해, 오른팔 기능 발달은 수정 10주 전부터 완료됨이 규명되었다.',
+            '이 방법을 써보니, 오른팔의 자생력은 수정 뒤에 약 10주 동안만 제한되는 경향이 드러났다.',
+            '이 기술을 사용하여, 수정 후 10주 만큼이나 이른 시기에 오른팔의 움직임에 대한 명확한 선호가 존재한다는 것이 나타났다.',
+            '이러한 측정 방법 하에서는 수정 전의 오른손 선호가 수정 이후 태아 움직임보다 확실히 관찰된다.'
+          ],
+          correctIdx: 2
+        },
+        // 2번째 퀴즈로 무작위 배정될 문법 영역 풀 (5가지 영역 완벽 구축)
+        grammarPool: [
+          {
+            type: 'subject',
+            title: '퀴즈 2/2: [주어 찾기] 🎯',
+            question: 'that절 내부 "a clear preference for the movement of the right arm exists..." 에서 \'핵심 주어(명사)\' 한 단어를 고르세요.',
+            options: ['movement', 'preference', 'right arm', 'fertilization'],
+            correctIdx: 1
+          },
+          {
+            type: 'verb',
+            title: '퀴즈 2/2: [동사 찾기] 🎯',
+            question: 'that절 내부 "a clear preference ... exists as early as..." 에서 이 절의 핵심 \'동사\'를 고르세요.',
+            options: ['clear', 'movement', 'exists', 'fertilization'],
+            correctIdx: 2
+          },
+          {
+            type: 'object',
+            title: '퀴즈 2/2: [목적어 찾기] 🎯',
+            question: '"Using this technique..." 분사구문에서 현재분사 Using의 \'목적어\' 역할을 하는 명사구를 고르세요.',
+            options: ['this technique', 'it', 'movement', 'fertilization'],
+            correctIdx: 0
+          },
+          {
+            type: 'complement',
+            title: '퀴즈 2/2: [보어 찾기] 🎯',
+            question: '"Using this technique, it was shown that..." 문장에서 주절의 주어 \'it\'은 어떤 문장 성분(가주어/가목적어/보어)인가요?',
+            options: ['가주어', '가목적어', '주격 보어', '수식어'],
+            correctIdx: 0
+          },
+          {
+            type: 'modifier',
+            title: '퀴즈 2/2: [수식어 찾기] 🎯',
+            question: '"...as early as 10 weeks after fertilization" 구문은 문장에서 어떤 역할을 하는 수식어구인가요?',
+            options: ['형용사구 (arm 수식)', '명사구 (주어 역할)', '부사구 (exists 수식)', '보어구 (was shown 수식)'],
+            correctIdx: 2
+          }
+        ]
+      }
+    };
+
+    // 기본 선택 활성화 탭 식별자
+    let currentActiveTab = 'passage1';
+
+    // 앱의 현재 상태 관리 객체 (정합성 보장을 위한 상태 확장)
+    let appState = {
+      studentId: '',
+      studentName: '',
+      currentWord: null,       // 발음 및 뜻 확인용 랜덤 단어
+      isPronouncedOk: false,   // 발음 기준 점수(90) 충족 여부
+      isMeaningOk: false,      // 단어 뜻 맞춤 여부
+      activeQuizzes: [],       // 현재 세션의 퀴즈 리스트 (1: 해석 고정, 2: 랜덤 선정 문법 문제)
+      currentQuizIndex: 0,     // 퀴즈 1, 2 상태 인덱스
+      selectedOptionIdx: null, // 현재 선택한 퀴즈 옵션 번호
+      quizSubmissions: [false, false], // 각 퀴즈를 올바르게 맞춰 통과했는지 여부 기록
+      isCheckingAnswer: true,  // 현재 아래 하단 버튼이 [정답 확인] 기능인지, [다음 단계로] 기능인지 스위칭 상태
+      scores: {
+        pronounce: 0
+      }
+    };
+
+    // 앱 기동 시 첫 초기화 및 아이콘 렌더링
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      updateTabPreview();
+    });
+
+
+    /* ==================== 탭 스위칭 로직 ==================== */
+    function switchTab(passageId) {
+      // 진행 상태일 때는 탭 전환 불가 경고 알림 (인트로 화면에서만 변경을 권장)
+      const currentStep = document.querySelector('section.step-active').id;
+      if (currentStep !== 'step-intro') {
+        showAlert('학습이 이미 시작되었습니다. 처음으로 돌아간 뒤 지문을 변경해주세요!');
+        return;
+      }
+
+      currentActiveTab = passageId;
+
+      // 탭 엘리먼트 디자인 갱신
+      const tab1 = document.getElementById('tab-passage1');
+      const tab2 = document.getElementById('tab-passage2');
+
+      if (passageId === 'passage1') {
+        tab1.className = "flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1.5 shadow-sm bg-white text-blue-600 border border-blue-100";
+        tab2.className = "flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1.5 bg-transparent text-slate-500 hover:text-slate-800 border border-transparent";
+      } else {
+        tab1.className = "flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1.5 bg-transparent text-slate-500 hover:text-slate-800 border border-transparent";
+        tab2.className = "flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all flex items-center justify-center space-x-1.5 shadow-sm bg-white text-blue-600 border border-blue-100";
+      }
+
+      updateTabPreview();
+    }
+
+    // 탭 선택 상태에 따른 메인 홈 프리뷰 카드 동적 업데이트
+    function updateTabPreview() {
+      const data = passageData[currentActiveTab];
+      
+      document.getElementById('preview-tab-name').innerText = data.title;
+      
+      // 단어 미리보기 생성
+      const wordListStr = data.words.map(w => w.word).slice(0, 3).join(', ') + '...';
+      document.getElementById('preview-words').innerText = wordListStr;
+      
+      // 문장 미리보기 단축 생성
+      document.getElementById('preview-sentence').innerText = data.sentence;
+    }
+
+
+    /* ==================== 공통 유틸리티 함수 ==================== */
+    
+    // 모달 알림창 표시
+    function showAlert(msg) {
+      document.getElementById('error-modal-message').innerText = msg;
+      document.getElementById('error-modal').classList.remove('hidden');
+    }
+
+    function closeErrorModal() {
+      document.getElementById('error-modal').classList.add('hidden');
+    }
+
+    // 학생 정보 바인딩 처리
+    function updateStudentBadges() {
+      const badgeText = `${appState.studentId} ${appState.studentName}`;
+      document.getElementById('student-badge-1').innerText = badgeText;
+      document.getElementById('student-badge-2').innerText = badgeText;
+      document.getElementById('student-badge-3').innerText = badgeText;
+    }
+
+    // 단계 화면 전환 함수 (중요: display 충돌을 해결하기 위해 클래스를 완벽 치환)
+    function changeScreen(fromId, toId) {
+      const fromEl = document.getElementById(fromId);
+      const toEl = document.getElementById(toId);
+      
+      fromEl.classList.remove('step-active');
+      fromEl.classList.add('step-inactive');
+      
+      toEl.classList.remove('step-inactive');
+      toEl.classList.add('step-active');
+      
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+
+    /* ==================== 메인 화면 (학번 입력) 로직 ==================== */
+    
+    // 학번 및 이름 실시간 정합성 검사
+    function validateIntroInputs() {
+      const studentIdVal = document.getElementById('input-student-id').value.trim();
+      const studentNameVal = document.getElementById('input-student-name').value.trim();
+      const btnStart = document.getElementById('btn-start');
+
+      if (studentIdVal.length === 5 && studentNameVal.length > 0) {
+        btnStart.disabled = false;
+        btnStart.classList.remove('bg-slate-300', 'text-slate-500', 'cursor-not-allowed');
+        btnStart.classList.add('bg-blue-600', 'text-white', 'hover:bg-blue-700');
+      } else {
+        btnStart.disabled = true;
+        btnStart.classList.remove('bg-blue-600', 'text-white', 'hover:bg-blue-700');
+        btnStart.classList.add('bg-slate-300', 'text-slate-500', 'cursor-not-allowed');
+      }
+    }
+
+    // 앱 시작 버튼 이벤트
+    function startApp() {
+      const studentIdVal = document.getElementById('input-student-id').value.trim();
+      const studentNameVal = document.getElementById('input-student-name').value.trim();
+
+      if (studentIdVal.length !== 5) {
+        showAlert('학번을 정확히 5자리 숫자로 입력해주세요! (예: 30101)');
+        return;
+      }
+
+      appState.studentId = studentIdVal;
+      appState.studentName = studentNameVal;
+
+      // 학생 정보 라벨 업데이트
+      updateStudentBadges();
+
+      // 활성화된 탭의 전용 데이터 가져오기
+      const targetDataset = passageData[currentActiveTab];
+
+      // 단계 뱃지 텍스트 갱신
+      document.getElementById('stage1-badge-step').innerText = `1단계: 발음 테스트 (${targetDataset.title})`;
+      document.getElementById('stage2-badge-step').innerText = `2단계: 뜻 맞추기 (${targetDataset.title})`;
+      document.getElementById('stage3-badge-step').innerText = `3단계: 모의고사 심화 (${targetDataset.title})`;
+
+      // 탭 데이터를 기반으로 랜덤 영어 단어 선정
+      const randomIndex = Math.floor(Math.random() * targetDataset.words.length);
+      appState.currentWord = targetDataset.words[randomIndex];
+
+      // 1단계 화면 단어 바인딩
+      document.getElementById('target-word').innerText = appState.currentWord.word;
+
+      // 학습을 시작하면 탭 조작 비활성화 (보안 및 상태 일치 목적)
+      document.getElementById('tab-container').style.pointerEvents = 'none';
+      document.getElementById('tab-container').style.opacity = '0.5';
+
+      // 1단계 화면으로 전환
+      changeScreen('step-intro', 'step-pronounce');
+    }
+
+
+    /* ==================== 1단계: 영어 단어 발음 테스트 로직 ==================== */
+    
+    // 가상 음성 인식 프로세스 실행
+    function simulateVoiceRecognition() {
+      const btnMic = document.getElementById('btn-mic');
+      const micIcon = document.getElementById('mic-icon');
+      const btnMicText = document.getElementById('btn-mic-text');
+      
+      const idleView = document.getElementById('recording-idle');
+      const activeView = document.getElementById('recording-active');
+      const resultView = document.getElementById('recording-result');
+      
+      const scoreText = document.getElementById('pronounce-score');
+      const feedbackText = document.getElementById('pronounce-feedback');
+      const btnToStep2 = document.getElementById('btn-to-step2');
+
+      // 마이크 상태 전환 (녹음 시뮬레이션 돌입)
+      btnMic.disabled = true;
+      btnMic.classList.add('opacity-50', 'cursor-not-allowed');
+      micIcon.classList.add('mic-active');
+      btnMicText.innerText = '음성 분석 중...';
+
+      idleView.classList.add('hidden');
+      resultView.classList.add('hidden');
+      activeView.classList.remove('hidden');
+
+      // 2초 가상 대기 시간 부여
+      setTimeout(() => {
+        // 70% ~ 98% 사이 랜덤 점수 계산
+        const randomScore = Math.floor(Math.random() * (98 - 70 + 1)) + 70;
+        appState.scores.pronounce = randomScore;
+
+        // UI 복구 및 결과 반영
+        btnMic.disabled = false;
+        btnMic.classList.remove('opacity-50', 'cursor-not-allowed');
+        micIcon.classList.remove('mic-active');
+        btnMicText.innerText = '다시 발음하기';
+
+        activeView.classList.add('hidden');
+        resultView.classList.remove('hidden');
+
+        scoreText.innerText = `${randomScore}%`;
+
+        // 중요: 오직 정확도가 90% 이상일 때만 이동 화살표 버튼이 활성화됨
+        if (randomScore >= 90) {
+          appState.isPronouncedOk = true;
+          scoreText.className = "text-3xl font-extrabold text-emerald-600";
+          feedbackText.className = "text-xs font-semibold px-4 py-1.5 rounded-full inline-block bg-emerald-100 text-emerald-800";
+          feedbackText.innerText = "훌륭한 발음입니다! 통과 기준 달성 🎉";
+          
+          // 다음 단계 이동 버튼 활성화
+          btnToStep2.disabled = false;
+          btnToStep2.classList.remove('bg-slate-200', 'text-slate-400', 'cursor-not-allowed');
+          btnToStep2.classList.add('bg-blue-600', 'text-white', 'hover:bg-blue-700');
+        } else {
+          appState.isPronouncedOk = false;
+          scoreText.className = "text-3xl font-extrabold text-rose-500";
+          feedbackText.className = "text-xs font-semibold px-4 py-1.5 rounded-full inline-block bg-rose-100 text-rose-800";
+          feedbackText.innerText = "정확도가 부족합니다. 다시 시도하세요!";
+          
+          // 정확도 부족 시 화살표 버튼은 철저히 잠김 상태 유지
+          btnToStep2.disabled = true;
+          btnToStep2.classList.remove('bg-blue-600', 'text-white', 'hover:bg-blue-700');
+          btnToStep2.classList.add('bg-slate-200', 'text-slate-400', 'cursor-not-allowed');
+        }
+
+      }, 2000);
+    }
+
+    // 2단계 진입 제어
+    function goToStep2() {
+      if (!appState.isPronouncedOk || appState.scores.pronounce < 90) {
+        showAlert('발음 정확도가 90% 이상이어야 진행할 수 있습니다!');
+        return;
+      }
+
+      // 2단계 전용 타겟 단어 할당 및 안내 세팅
+      document.getElementById('meaning-target-word').innerText = appState.currentWord.word;
+      document.getElementById('hint-text').innerText = `힌트: ${appState.currentWord.hint}`;
+      
+      // 힌트 기본 닫힘 상태 초기화
+      document.getElementById('hint-text').classList.add('hidden');
+      document.getElementById('input-word-meaning').value = '';
+      
+      // 경고창 숨기기
+      const alertBox = document.getElementById('meaning-alert');
+      alertBox.classList.add('hidden');
+
+      // 버튼 상태 초기화
+      const btnToStep3 = document.getElementById('btn-to-step3');
+      btnToStep3.disabled = true;
+      btnToStep3.classList.add('bg-slate-200', 'text-slate-400', 'cursor-not-allowed');
+      btnToStep3.classList.remove('bg-indigo-600', 'text-white', 'hover:bg-indigo-700');
+
+      changeScreen('step-pronounce', 'step-meaning');
+    }
+
+
+    /* ==================== 2단계: 단어 뜻 맞추기 로직 ==================== */
+    
+    // 힌트 보기 토글기능
+    function toggleHint() {
+      const hintText = document.getElementById('hint-text');
+      hintText.classList.toggle('hidden');
+    }
+
+    // 뜻 채점 시스템
+    function checkMeaning() {
+      const userMeaning = document.getElementById('input-word-meaning').value.trim();
+      const alertBox = document.getElementById('meaning-alert');
+      const btnToStep3 = document.getElementById('btn-to-step3');
+
+      if (!userMeaning) {
+        showAlert('한글 뜻을 빈칸 없이 적어주세요!');
+        return;
+      }
+
+      const correctMeanings = appState.currentWord.meanings;
+      const parsedUserMeaning = userMeaning.replace(/\s+/g, ''); // 공백 제거
+      
+      // 정답 평가 방식 다각화 (포함관계 및 정확성 평가)
+      const isCorrect = correctMeanings.some(item => {
+        return parsedUserMeaning === item.replace(/\s+/g, '') || 
+               parsedUserMeaning.includes(item.replace(/\s+/g, '')) || 
+               item.replace(/\s+/g, '').includes(parsedUserMeaning);
+      });
+
+      alertBox.classList.remove('hidden');
+
+      if (isCorrect) {
+        appState.isMeaningOk = true;
+        alertBox.className = "p-3 rounded-xl text-center text-sm font-bold bg-emerald-100 text-emerald-800";
+        alertBox.innerHTML = `정답입니다! <br><span class="text-xs font-normal">올바른 뜻: ${correctMeanings.join(', ')}</span>`;
+
+        // 다음 단계 활성화
+        btnToStep3.disabled = false;
+        btnToStep3.classList.remove('bg-slate-200', 'text-slate-400', 'cursor-not-allowed');
+        btnToStep3.classList.add('bg-indigo-600', 'text-white', 'hover:bg-indigo-700');
+      } else {
+        appState.isMeaningOk = false;
+        alertBox.className = "p-3 rounded-xl text-center text-sm font-bold bg-rose-100 text-rose-800";
+        alertBox.innerText = "오답입니다! 뜻을 다시 생각해보거나 힌트를 확인해보세요.";
+
+        btnToStep3.disabled = true;
+        btnToStep3.classList.remove('bg-indigo-600', 'text-white', 'hover:bg-indigo-700');
+        btnToStep3.classList.add('bg-slate-200', 'text-slate-400', 'cursor-not-allowed');
+      }
+    }
+
+    // 3단계 진입 제어 (랜덤화 구조 추가)
+    function goToStep3() {
+      if (!appState.isMeaningOk) {
+        showAlert('단어 뜻을 정확히 맞춰야 다음 단계로 진입할 수 있습니다!');
+        return;
+      }
+
+      const activeDataset = passageData[currentActiveTab];
+
+      // 퀴즈 1: 고정된 해석 문제 설정
+      const quiz1 = activeDataset.interpretationQuiz;
+
+      // 퀴즈 2: 주어/동사/목적어/보어/수식어 찾기 풀에서 1개를 랜덤하게 자동 선정
+      const grammarPool = activeDataset.grammarPool;
+      const randomGrammarQuiz = grammarPool[Math.floor(Math.random() * grammarPool.length)];
+
+      // 활성화할 퀴즈 목록에 주입
+      appState.activeQuizzes = [quiz1, randomGrammarQuiz];
+      appState.currentQuizIndex = 0;
+      appState.selectedOptionIdx = null;
+      appState.quizSubmissions = [false, false]; // 통과 리스트 리셋
+
+      // 3단계 제시문 설정 및 초기 퀴즈 로드
+      document.getElementById('target-sentence').innerText = activeDataset.sentence;
+
+      loadQuiz(0);
+      changeScreen('step-meaning', 'step-sentence');
+    }
+
+
+    /* ==================== 3단계: 문장 해석 및 어법 퀴즈 로직 ==================== */
+    
+    // 세팅된 동적 퀴즈 데이터로부터 특정 번호의 퀴즈 로딩
+    function loadQuiz(index) {
+      const quiz = appState.activeQuizzes[index];
+      
+      // 타이틀 및 정보 표시부 갱신
+      document.getElementById('quiz-title').innerText = quiz.title;
+      document.getElementById('quiz-progress-badge').innerText = `${index + 1} / 2`;
+      document.getElementById('quiz-question').innerText = quiz.question;
+
+      const container = document.getElementById('quiz-options-container');
+      container.innerHTML = ''; 
+
+      appState.selectedOptionIdx = null;
+      appState.isCheckingAnswer = true; // 대기 중에는 '정답 확인' 상태로 초기화
+      document.getElementById('sentence-alert').classList.add('hidden');
+      updateQuizNextButton(false, 'checking'); // 비활성화 상태의 '정답 확인' 버튼
+
+      // 4지선다형 카드 렌더링
+      quiz.options.forEach((optText, idx) => {
+        const optButton = document.createElement('button');
+        optButton.type = 'button';
+        optButton.className = "w-full text-left p-4 rounded-xl border-2 border-slate-200 hover:border-amber-400 hover:bg-amber-50/50 transition-all text-sm font-medium text-slate-700 flex items-start space-x-3 animate-fadeIn";
+        optButton.onclick = () => selectQuizOption(idx, optButton);
+
+        optButton.innerHTML = `
+          <span class="flex-shrink-0 w-6 h-6 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center font-bold text-xs option-number-badge">
+            ${idx + 1}
+          </span>
+          <span class="leading-relaxed">${optText}</span>
+        `;
+        container.appendChild(optButton);
+      });
+    }
+
+    // 퀴즈 보기 선택 시 활성화 디자인 처리
+    function selectQuizOption(idx, element) {
+      // 이미 정답을 성공적으로 맞추고 다음 단계로 넘어갈 대기 상태라면 보기 재선택 차단
+      if (!appState.isCheckingAnswer) return;
+
+      appState.selectedOptionIdx = idx;
+
+      const allButtons = document.getElementById('quiz-options-container').querySelectorAll('button');
+      allButtons.forEach(btn => {
+        btn.classList.replace('border-amber-500', 'border-slate-200');
+        btn.classList.replace('bg-amber-50', 'bg-transparent');
+        
+        const badge = btn.querySelector('.option-number-badge');
+        badge.classList.replace('bg-amber-500', 'bg-slate-100');
+        badge.classList.replace('text-white', 'text-slate-500');
+      });
+
+      element.classList.replace('border-slate-200', 'border-amber-500');
+      element.classList.add('bg-amber-50');
+      
+      const currentBadge = element.querySelector('.option-number-badge');
+      currentBadge.classList.replace('bg-slate-100', 'bg-amber-500');
+      currentBadge.classList.replace('text-slate-500', 'text-white');
+
+      // 보기를 선택했으므로 [정답 확인] 버튼 활성화
+      updateQuizNextButton(true, 'checking');
+    }
+
+    // 퀴즈 버튼 상태 제어 (checking: 정답 검사 대기, nextQuiz: 다음 퀴즈 진행, complete: 전체 학습 완료)
+    function updateQuizNextButton(isReady, mode) {
+      const btn = document.getElementById('btn-next-quiz');
+      const textSpan = document.getElementById('btn-quiz-text');
+      const icon = document.getElementById('quiz-btn-icon');
+
+      if (!isReady) {
+        btn.disabled = true;
+        btn.className = "w-full py-4 bg-slate-300 text-slate-500 font-bold rounded-2xl cursor-not-allowed transition-all shadow-md flex items-center justify-center space-x-2";
+        textSpan.innerText = '정답을 선택하세요';
+        icon.setAttribute('data-lucide', 'check');
+        lucide.createIcons();
+        return;
+      }
+
+      btn.disabled = false;
+      btn.className = "w-full py-4 text-white font-bold rounded-2xl transition-all shadow-md flex items-center justify-center space-x-2 active:scale-95";
+
+      if (mode === 'checking') {
+        btn.classList.add('bg-amber-500', 'hover:bg-amber-600');
+        textSpan.innerText = '정답 확인하기';
+        icon.setAttribute('data-lucide', 'check-circle');
+      } else if (mode === 'nextQuiz') {
+        btn.classList.add('bg-indigo-600', 'hover:bg-indigo-700');
+        textSpan.innerText = '다음 퀴즈로 넘어가기 (화살표)';
+        icon.setAttribute('data-lucide', 'arrow-right');
+      } else if (mode === 'complete') {
+        btn.classList.add('bg-emerald-500', 'hover:bg-emerald-600');
+        textSpan.innerText = '미션 결과 완료 화면 보기';
+        icon.setAttribute('data-lucide', 'award');
+      }
+
+      lucide.createIcons();
+    }
+
+    // 버튼 동작 분기 처리 (정답 검사 vs 다음 스테이지로 스무스 이동)
+    function handleQuizAction() {
+      if (appState.isCheckingAnswer) {
+        // [정답 확인] 기능 수행
+        evaluateSelectedAnswer();
+      } else {
+        // [다음 단계로] 기능 수행
+        proceedToNextStage();
+      }
+    }
+
+    // 선택된 퀴즈 실질 답안 채점 평가
+    function evaluateSelectedAnswer() {
+      if (appState.selectedOptionIdx === null) return;
+
+      const currentQuiz = appState.activeQuizzes[appState.currentQuizIndex];
+      const alertBox = document.getElementById('sentence-alert');
+
+      alertBox.classList.remove('hidden');
+
+      if (appState.selectedOptionIdx === currentQuiz.correctIdx) {
+        // 정답을 정확히 맞춘 경우에만 다음 단계로 가는 버튼 활성화 (핵심 요구사항 반영)
+        appState.quizSubmissions[appState.currentQuizIndex] = true;
+        appState.isCheckingAnswer = false; // 이제 다음 단계 스위치 모드로 변환
+
+        alertBox.className = "p-3 rounded-xl text-center text-sm font-bold bg-emerald-100 text-emerald-800 animate-pulse";
+        alertBox.innerText = "정답입니다! 통과 자격을 획득하셨습니다. 👏";
+
+        // 다음 단계(다음 퀴즈 혹은 최종 완료 결과창)로 갈 수 있도록 화살표 진행용 버튼으로 모양 변경 활성화
+        if (appState.currentQuizIndex === 0) {
+          updateQuizNextButton(true, 'nextQuiz');
+        } else {
+          updateQuizNextButton(true, 'complete');
+        }
+      } else {
+        // 오답일 경우, 통과 자격을 획득하지 못하므로 다음 버튼이 활성화되지 않음
+        appState.quizSubmissions[appState.currentQuizIndex] = false;
+        alertBox.className = "p-3 rounded-xl text-center text-sm font-bold bg-rose-100 text-rose-800";
+        alertBox.innerText = "틀렸습니다! 문장 구조와 뜻을 다시 생각하여 다른 보기를 선택해보세요.";
+        
+        // 정답 확인 대기 상태로 되돌리고 버튼 비활성화 (다시 선택하도록 유도)
+        updateQuizNextButton(false, 'checking');
+      }
+    }
+
+    // 퀴즈 1 통과 후 퀴즈 2로 넘어가거나, 모든 문제를 맞추어 최종완료로 가도록 진행 처리
+    function proceedToNextStage() {
+      if (appState.currentQuizIndex === 0) {
+        // 퀴즈 2 로드 진행
+        appState.currentQuizIndex = 1;
+        loadQuiz(1);
+      } else {
+        // 모든 퀴즈 2단계 정답 수립 시 완료 단계로 안전하게 이동
+        goToComplete();
+      }
+    }
+
+
+    /* ==================== 최종 완료 화면 로직 ==================== */
+    
+    // 지문 마스터 성공 및 다중 가드 실시간 정합성 보강
+    function goToComplete() {
+      // 철저한 예외 가드 체크 (요구사항 4 완벽 적용):
+      // 1) 발음 정확도가 90점 미만이거나 통과되지 않은 상태
+      // 2) 단어 뜻을 완전히 정답 맞추지 않은 상태
+      // 3) 문장 퀴즈 2개 중 하나라도 정답 통과(true)되지 않은 상태라면 최종 통과 불가!
+      const isQuizzesPassed = appState.quizSubmissions[0] === true && appState.quizSubmissions[1] === true;
+      
+      if (!appState.isPronouncedOk || appState.scores.pronounce < 90 || !appState.isMeaningOk || !isQuizzesPassed) {
+        showAlert('모든 학습 미션(발음 90% 이상 달성, 단어 뜻 정답, 문장 퀴즈 2개 정답)을 정직하게 통과해야 완료 가능합니다!');
+        resetApp(); // 비정상 진입 시 원점 초기화
+        return;
+      }
+
+      const activeDataset = passageData[currentActiveTab];
+
+      // 완수 학생 세부 정보 바인딩
+      const infoSpan = document.getElementById('final-student-info');
+      infoSpan.innerText = `${appState.studentId} ${appState.studentName}`;
+      
+      const pText = document.getElementById('final-passage-text');
+      pText.innerText = `${activeDataset.title} 지문`;
+
+      // 팡파레 가동
+      triggerConfetti();
+
+      changeScreen('step-sentence', 'step-complete');
+    }
+
+    // canvas-confetti 폭죽 효과
+    function triggerConfetti() {
+      const duration = 3 * 1000;
+      const end = Date.now() + duration;
+
+      (function frame() {
+        confetti({
+          particleCount: 5,
+          angle: 60,
+          spread: 55,
+          origin: { x: 0 },
+          colors: ['#3b82f6', '#10b981', '#f59e0b', '#6366f1']
+        });
+        confetti({
+          particleCount: 5,
+          angle: 120,
+          spread: 55,
+          origin: { x: 1 },
+          colors: ['#3b82f6', '#10b981', '#f59e0b', '#6366f1']
+        });
+
+        if (Date.now() < end) {
+          requestAnimationFrame(frame);
+        }
+      }());
+    }
+
+
+    /* ==================== 앱 초기화 (처음으로 가기) ==================== */
+    function resetApp() {
+      // 학번 및 이름 폼 비우기
+      document.getElementById('input-student-id').value = '';
+      document.getElementById('input-student-name').value = '';
+      document.getElementById('btn-start').disabled = true;
+      document.getElementById('btn-start').className = "w-full py-4 bg-slate-300 text-slate-500 font-bold rounded-2xl cursor-not-allowed transition-all shadow-lg hover:shadow-xl active:scale-95 flex items-center justify-center space-x-2";
+
+      // 1단계 상태 비우기
+      appState = {
+        studentId: '',
+        studentName: '',
+        currentWord: null,
+        isPronouncedOk: false,
+        isMeaningOk: false,
+        activeQuizzes: [],
+        currentQuizIndex: 0,
+        selectedOptionIdx: null,
+        quizSubmissions: [false, false],
+        isCheckingAnswer: true,
+        scores: {
+          pronounce: 0
+        }
+      };
+
+      document.getElementById('recording-idle').classList.remove('hidden');
+      document.getElementById('recording-result').classList.add('hidden');
+      document.getElementById('recording-active').classList.add('hidden');
+      
+      const btnToStep2 = document.getElementById('btn-to-step2');
+      btnToStep2.disabled = true;
+      btnToStep2.className = "p-4 bg-slate-200 text-slate-400 rounded-2xl cursor-not-allowed transition-all flex items-center justify-center shadow-md";
+
+      // 글로벌 탭 바 원래대로 잠금 해제
+      document.getElementById('tab-container').style.pointerEvents = 'auto';
+      document.getElementById('tab-container').style.opacity = '1';
+
+      updateTabPreview();
+
+      // 메인 처음 화면으로 복원
+      changeScreen('step-complete', 'step-intro');
+    }
+  </script>
+</body>
+</html>
